@@ -1,0 +1,17 @@
+# frpc — клиент для /project2 → локальный порт 3001
+# Эквивалент идеи: client --prefix=/project2 --port=3001
+
+serverAddr = "frps"
+serverPort = 7000
+
+auth.method = "token"
+auth.token = "skeep-demo-token"
+
+[[proxies]]
+name = "project2"
+type = "http"
+localIP = "app-project2"
+localPort = 80
+# В проде: customDomains = ["server.com"], localIP = "127.0.0.1", localPort = 3001
+customDomains = ["localhost"]
+locations = ["/project2"]

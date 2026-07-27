@@ -1,0 +1,14 @@
+# frps — публичный сервер
+# Клиенты подключаются на bindPort; HTTP-запросы принимаются на vhostHTTPPort.
+
+bindPort = 7000
+vhostHTTPPort = 8080
+
+# Dashboard: http://localhost:7500  (admin / admin)
+webServer.addr = "0.0.0.0"
+webServer.port = 7500
+webServer.user = "admin"
+webServer.password = "admin"
+
+auth.method = "token"
+auth.token = "skeep-demo-token"

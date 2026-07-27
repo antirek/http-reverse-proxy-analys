@@ -1,0 +1,30 @@
+# Клиенты на машине разработчика.
+# Перед запуском:
+#   1. В client/frpc.project*.toml поставьте serverAddr на IP/домен VPS
+#   2. localIP = "127.0.0.1", localPort = ваш порт (3000 / 3001)
+#   3. customDomains = ["server.com"] (или ваш домен)
+#   4. Запустите локальные приложения на этих портах
+#
+# Запуск: docker-compose -f docker-compose.client.yml up -d
+# network_mode: host — чтобы frpc видел localhost:3000 на хосте (Linux).
+
+version: "3.8"
+
+services:
+  frpc-project1:
+    image: snowdreamtech/frpc:0.61.1
+    container_name: skeep-frpc-project1
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./client/frpc.project1.toml:/etc/frp/frpc.toml:ro
+    command: ["-c", "/etc/frp/frpc.toml"]
+
+  frpc-project2:
+    image: snowdreamtech/frpc:0.61.1
+    container_name: skeep-frpc-project2
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./client/frpc.project2.toml:/etc/frp/frpc.toml:ro
+    command: ["-c", "/etc/frp/frpc.toml"]

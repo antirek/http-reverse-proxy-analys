@@ -1,0 +1,17 @@
+# Только сервер — для VPS с публичным доменом.
+# Запуск: docker-compose -f docker-compose.server.yml up -d
+
+version: "3.8"
+
+services:
+  frps:
+    image: snowdreamtech/frps:0.61.1
+    container_name: skeep-frps
+    restart: unless-stopped
+    ports:
+      - "7000:7000"
+      - "8080:8080"
+      - "7500:7500"
+    volumes:
+      - ./server/frps.toml:/etc/frp/frps.toml:ro
+    command: ["-c", "/etc/frp/frps.toml"]

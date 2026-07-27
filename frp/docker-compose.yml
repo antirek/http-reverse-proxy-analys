@@ -1,0 +1,56 @@
+# Полный локальный стенд: frps + 2 приложения + 2 клиента с разными path-prefix.
+# Запуск: docker-compose up -d
+# Проверка: curl http://localhost:8080/project1/  и  curl http://localhost:8080/project2/
+
+version: "3.8"
+
+services:
+  frps:
+    image: snowdreamtech/frps:0.61.1
+    container_name: skeep-frps
+    restart: unless-stopped
+    ports:
+      - "7000:7000"   # control plane (клиенты)
+      - "8080:8080"   # HTTP vhost (публичный вход)
+      - "7500:7500"   # dashboard
+    volumes:
+      - ./server/frps.toml:/etc/frp/frps.toml:ro
+    command: ["-c", "/etc/frp/frps.toml"]
+
+  # Имитация локального приложения разработчика A
+  app-project1:
+    image: traefik/whoami:v1.10.2
+    container_name: skeep-app-project1
+    restart: unless-stopped
+    environment:
+      WHOAMI_NAME: "project1-local"
+
+  # Имитация локального приложения разработчика B
+  app-project2:
+    image: traefik/whoami:v1.10.2
+    container_name: skeep-app-project2
+    restart: unless-stopped
+    environment:
+      WHOAMI_NAME: "project2-local"
+
+  frpc-project1:
+    image: snowdreamtech/frpc:0.61.1
+    container_name: skeep-frpc-project1
+    restart: unless-stopped
+    depends_on:
+      - frps
+      - app-project1
+    volumes:
+      - ./client/frpc.project1.toml:/etc/frp/frpc.toml:ro
+    command: ["-c", "/etc/frp/frpc.toml"]
+
+  frpc-project2:
+    image: snowdreamtech/frpc:0.61.1
+    container_name: skeep-frpc-project2
+    restart: unless-stopped
+    depends_on:
+      - frps
+      - app-project2
+    volumes:
+      - ./client/frpc.project2.toml:/etc/frp/frpc.toml:ro
+    command: ["-c", "/etc/frp/frpc.toml"]
