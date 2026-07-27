@@ -1,0 +1,29 @@
+# Пример клиента: whoami + frpc.
+# Нужен уже запущенный frps (например: docker-compose -f ../docker-compose.server.yml up -d).
+#
+# Запуск:
+#   cd frp/client-sample && docker-compose up -d
+# Проверка:
+#   curl -s http://localhost:8080/sample/
+
+version: "3.8"
+
+services:
+  whoami:
+    image: traefik/whoami:v1.10.2
+    container_name: skeep-client-sample-whoami
+    restart: unless-stopped
+    environment:
+      WHOAMI_NAME: "client-sample"
+
+  frpc:
+    image: snowdreamtech/frpc:0.61.1
+    container_name: skeep-client-sample-frpc
+    restart: unless-stopped
+    depends_on:
+      - whoami
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./frpc.toml:/etc/frp/frpc.toml:ro
+    command: ["-c", "/etc/frp/frpc.toml"]

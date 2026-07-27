@@ -1,0 +1,21 @@
+# frpc — образец клиента (path prefix → whoami)
+#
+# Перед запуском поправьте:
+#   serverAddr     — IP/домен машины с frps (для frps на том же хосте оставьте host.docker.internal)
+#   auth.token     — тот же, что в server/frps.toml
+#   customDomains  — хост, под которым ходите на frps (у демо: localhost)
+#   locations      — публичный path-prefix
+
+serverAddr = "<server>"
+serverPort = 7000
+
+auth.method = "token"
+auth.token = "<token>"
+
+[[proxies]]
+name = "sample"
+type = "http"
+localIP = "whoami"
+localPort = 80
+customDomains = ["frp.domain"]
+locations = ["/sample"]
